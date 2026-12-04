@@ -86,13 +86,13 @@ public final class GeneradorEstadoCuenta {
         if (compensatorioAtraso.signum() > 0)
             lineas.add(new LineaEstadoCuenta(TipoLinea.INTERES_COMPENSATORIO, o.getFechaPago(),
                     "Intereses compensatorios por atraso: %d día(s) sobre %s (vencida el %s)".formatted(
-                            o.diasMoraFinDeMes(hoy), Redondeo.dinero(o.montoFinDeMes()), o.getFechaPago().format(FECHA)),
+                            o.diasMoraFinDeMes(hoy), Redondeo.dinero(o.getCapital()), o.getFechaPago().format(FECHA)),
                     compensatorioAtraso, true));
         var mora = o.moraFinDeMes(hoy);
         if (mora.signum() > 0)
             lineas.add(new LineaEstadoCuenta(TipoLinea.MORA, o.getFechaPago(),
                     "Intereses por mora: %d día(s) sobre %s (vencida el %s)".formatted(o.diasMoraFinDeMes(hoy),
-                            Redondeo.dinero(o.montoFinDeMes()), o.getFechaPago().format(FECHA)), mora, true));
+                            Redondeo.dinero(o.getCapital()), o.getFechaPago().format(FECHA)), mora, true));
     }
 
     private static String describirProductos(Obligacion o, VentaCredito venta) {

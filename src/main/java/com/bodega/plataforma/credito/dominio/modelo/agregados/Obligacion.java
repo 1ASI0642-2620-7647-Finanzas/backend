@@ -134,12 +134,12 @@ public class Obligacion extends RaizAgregadoDominio<Obligacion> {
     }
 
     public BigDecimal moraFinDeMes(LocalDate al) {
-        return CalculadoraFinanciera.interesMora(montoFinDeMes(), teaMora, diasMoraFinDeMes(al));
+        return CalculadoraFinanciera.interesMora(capital, teaMora, diasMoraFinDeMes(al));
     }
 
     /** Interés compensatorio por los días de atraso en una obligación a fin de mes (se suma a la mora). */
     public BigDecimal compensatorioAtrasoFinDeMes(LocalDate al) {
-        return CalculadoraFinanciera.interesCompensatorioAtraso(montoFinDeMes(), teaCompensatoria, diasMoraFinDeMes(al));
+        return CalculadoraFinanciera.interesCompensatorioAtraso(capital, teaCompensatoria, diasMoraFinDeMes(al));
     }
 
     public BigDecimal totalFinDeMes(LocalDate al) {
@@ -151,12 +151,12 @@ public class Obligacion extends RaizAgregadoDominio<Obligacion> {
     }
 
     public BigDecimal moraCuota(Cuota cuota, LocalDate al) {
-        return CalculadoraFinanciera.interesMora(cuota.getCuota(), teaMora, diasMoraCuota(cuota, al));
+        return CalculadoraFinanciera.interesMora(cuota.getAmortizacion(), teaMora, diasMoraCuota(cuota, al));
     }
 
     /** Interés compensatorio por los días de atraso de una cuota vencida (se suma a la mora). */
     public BigDecimal compensatorioAtrasoCuota(Cuota cuota, LocalDate al) {
-        return CalculadoraFinanciera.interesCompensatorioAtraso(cuota.getCuota(), teaCompensatoria,
+        return CalculadoraFinanciera.interesCompensatorioAtraso(cuota.getAmortizacion(), teaCompensatoria,
                 diasMoraCuota(cuota, al));
     }
 
