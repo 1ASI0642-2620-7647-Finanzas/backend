@@ -12,8 +12,8 @@ import static com.bodega.plataforma.compartido.dominio.servicios.Redondeo.CONTEX
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Casos resueltos por el profesor en clase (ver TranscripcionClases/RESUMEN_CLASES_INFORMACION_UTIL.md, §6).
- * Los resultados esperados son los que él obtuvo con su calculadora, con el redondeo a 2 decimales por hito.
+ * Casos de conversión de tasas, valor del dinero en el tiempo, flujos de fondos, descuento de títulos y mora.
+ * Los flujos redondean a 2 decimales en cada fecha en que cambia la tasa o se mueve dinero.
  */
 class CalculadoraFinancieraClasesTest {
 

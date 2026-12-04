@@ -18,7 +18,7 @@ import java.util.List;
 import static com.bodega.plataforma.compartido.dominio.servicios.Redondeo.CONTEXTO_CALCULO;
 
 /**
- * Servicio de dominio con las fórmulas financieras del sistema (Anexo A del enunciado):
+ * Servicio de dominio con las fórmulas financieras del sistema:
  * base de 360 días, mes comercial de 30 días, dinero con 2 decimales y tasas con 9 decimales internos.
  * Es una clase pura (sin Spring ni base de datos) para poder probarla con datos de prueba.
  */
@@ -85,14 +85,14 @@ public final class CalculadoraFinanciera {
         return Redondeo.dinero(capital.multiply(tasaPorDias(tea, dias)));
     }
 
-    /** Interés moratorio (F36/F37 del libro) sobre el monto vencido durante {@code diasMora} días (cero si no hay mora). */
+    /** Interés moratorio: monto · ((1 + TEA de mora)^(diasMora/360) - 1); es cero si no hay días de atraso. */
     public static BigDecimal interesMora(BigDecimal montoVencido, BigDecimal teaMora, long diasMora) {
         if (diasMora <= 0) return Redondeo.dinero(BigDecimal.ZERO);
         return interes(montoVencido, teaMora, diasMora);
     }
 
     /**
-     * Interés compensatorio por los días transcurridos después del vencimiento (F34/F35 del libro): el monto
+     * Interés compensatorio por los días transcurridos después del vencimiento: el monto
      * vencido sigue generando interés a la tasa compensatoria pactada y se suma al moratorio (cero si no hay atraso).
      */
     public static BigDecimal interesCompensatorioAtraso(BigDecimal montoVencido, BigDecimal teaCompensatoria,

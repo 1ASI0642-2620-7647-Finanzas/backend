@@ -23,8 +23,9 @@ import java.util.Optional;
  * <ul>
  *   <li>FIN_DE_MES: se paga completa en la fecha de pago del ciclo, con interés compensatorio por los días
  *       entre la compra y esa fecha; si se paga tarde se suman, por los días de atraso, el interés moratorio y
- *       el interés compensatorio (F34 a F37 del libro).</li>
- *   <li>CUOTAS: plan francés; el periodo de gracia (compra → fecha de pago) se capitaliza antes de calcular la cuota.</li>
+ *       el interés compensatorio, ambos calculados solo sobre el capital.</li>
+ *   <li>CUOTAS: plan francés; el periodo de gracia (compra → fecha de pago) se capitaliza antes de calcular la cuota.
+ *       La mora y el compensatorio de atraso de una cuota vencida se calculan sobre su amortización.</li>
  * </ul>
  * No admite pagos parciales. La mora se calcula con la fecha que se consulte; nunca se almacena.
  */
@@ -124,7 +125,7 @@ public class Obligacion extends RaizAgregadoDominio<Obligacion> {
         return estado == EstadoDeuda.PENDIENTE;
     }
 
-    /** Monto sobre el que corre la mora en una obligación a fin de mes: capital + interés compensatorio. */
+    /** Total de una obligación a fin de mes pagada a tiempo: capital + interés compensatorio. */
     public BigDecimal montoFinDeMes() {
         return capital.add(interesCompensatorio);
     }

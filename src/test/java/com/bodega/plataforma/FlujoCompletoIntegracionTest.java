@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Pruebas de integración sobre la API real (servidor completo, base H2 y datos de demostración): seguridad por
  * rol y por tienda, y un recorrido de extremo a extremo con el reloj simulado: venta a fin de mes, rechazo por
- * límite de crédito, mora (moratorio y compensatorio de atraso, F34 a F37 del libro), bloqueo de nuevas ventas y
+ * límite de crédito, mora (moratorio y compensatorio de atraso, sobre el capital), bloqueo de nuevas ventas y
  * pago con prelación. Los valores esperados se calcularon aparte con aritmética decimal y redondeo por paso.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)

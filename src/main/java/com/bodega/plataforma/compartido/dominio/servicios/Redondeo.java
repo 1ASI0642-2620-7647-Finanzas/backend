@@ -5,7 +5,7 @@ import java.math.MathContext;
 import java.math.RoundingMode;
 
 /**
- * Convenciones de redondeo del Anexo A: dinero con 2 decimales; tasas con al menos 7 decimales.
+ * Convenciones de redondeo: dinero con 2 decimales, tasas con 9 y cálculos intermedios con 40 dígitos.
  */
 public final class Redondeo {
 

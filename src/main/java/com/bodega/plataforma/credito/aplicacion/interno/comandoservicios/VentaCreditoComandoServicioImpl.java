@@ -31,7 +31,7 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Servicio de aplicación que registra ventas fiadas. Aplica las reglas del enunciado: sin compras sobre el
+ * Servicio de aplicación que registra ventas fiadas. Aplica las reglas del negocio: sin compras sobre el
  * límite de crédito, sin crédito nuevo a clientes con mora, modalidad por línea y plan de pagos francés.
  */
 @Service

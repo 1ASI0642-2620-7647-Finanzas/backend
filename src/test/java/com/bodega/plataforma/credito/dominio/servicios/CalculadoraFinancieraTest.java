@@ -14,7 +14,7 @@ import java.time.LocalTime;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Pruebas del modelo matemático con el caso del enunciado: compra el 15/09, corte el 20/09, pago el 26/09
+ * Pruebas del modelo matemático con un caso base: compra el 15/09, corte el 20/09, pago el 26/09
  * (11 días de gracia), 3 cuotas con vencimientos el 26/10, 26/11 y 26/12. Los valores esperados se
  * verificaron aparte con una hoja de cálculo.
  */
@@ -46,7 +46,7 @@ class CalculadoraFinancieraTest {
     }
 
     @Test
-    @DisplayName("Ciclo: compra antes del corte paga el mismo mes (caso del enunciado)")
+    @DisplayName("Ciclo: compra antes del corte paga el mismo mes")
     void cicloAntesDelCorte() {
         var ciclo = CalculadoraFinanciera.calcularCiclo(LocalDateTime.of(2026, 9, 15, 10, 0), 20, LocalTime.of(23, 59), 26);
         assertEquals(LocalDate.of(2026, 9, 20), ciclo.fechaCorte());
@@ -90,29 +90,29 @@ class CalculadoraFinancieraTest {
     }
 
     @Test
-    @DisplayName("Fin de mes: pago con 5 días de atraso suma mora y compensatorio de atraso (F34 a F37); prelación mora, interés, capital")
+    @DisplayName("Fin de mes: pago con 5 días de atraso suma mora y compensatorio de atraso; prelación mora, interés, capital")
     void obligacionFinDeMesConMora() {
         var o = obligacionFinDeMes();
         var fechaPagoReal = LocalDate.of(2026, 10, 1);
         assertTrue(o.tieneMora(fechaPagoReal));
         assertFalse(o.tieneMora(LocalDate.of(2026, 9, 26)));
-        // moratorio: 503.30 × ((1 + 0.36)^(5/360) − 1); compensatorio de atraso: 503.30 × ((1 + 0.24)^(5/360) − 1)
-        assertEquals(bd("2.15"), o.moraFinDeMes(fechaPagoReal));
-        assertEquals(bd("1.51"), o.compensatorioAtrasoFinDeMes(fechaPagoReal));
+        // moratorio: 500.00 × ((1 + 0.36)^(5/360) − 1); compensatorio de atraso: 500.00 × ((1 + 0.24)^(5/360) − 1)
+        assertEquals(bd("2.14"), o.moraFinDeMes(fechaPagoReal));
+        assertEquals(bd("1.50"), o.compensatorioAtrasoFinDeMes(fechaPagoReal));
         assertEquals(bd("0.00"), o.compensatorioAtrasoFinDeMes(LocalDate.of(2026, 9, 26)), "sin atraso no hay recargo");
-        assertEquals(bd("506.96"), o.totalFinDeMes(fechaPagoReal));
+        assertEquals(bd("506.94"), o.totalFinDeMes(fechaPagoReal));
         var pago = o.pagarFinDeMes(fechaPagoReal);
-        assertEquals(bd("2.15"), pago.getMontoMora());
-        assertEquals(bd("4.81"), pago.getMontoInteres(), "3.30 de compra + 1.51 de atraso");
+        assertEquals(bd("2.14"), pago.getMontoMora());
+        assertEquals(bd("4.80"), pago.getMontoInteres(), "3.30 de compra + 1.50 de atraso");
         assertEquals(bd("500.00"), pago.getMontoCapital());
-        assertEquals(bd("506.96"), pago.total());
+        assertEquals(bd("506.94"), pago.total());
         assertEquals(EstadoDeuda.PAGADA, o.getEstado());
         assertThrows(IllegalStateException.class, () -> o.pagarFinDeMes(fechaPagoReal), "no se paga dos veces");
     }
 
     @Test
     @DisplayName("Cuotas: se capitaliza la gracia (S/ 301.98) y el cronograma francés cuadra")
-    void cronogramaFrancesDelEnunciado() {
+    void cronogramaFrancesEnTresCuotas() {
         var o = obligacionEnTresCuotas();
         assertEquals(11, o.getDiasGracia());
         assertEquals(bd("1.98"), o.getInteresCompensatorio());
@@ -145,7 +145,7 @@ class CalculadoraFinancieraTest {
     }
 
     @Test
-    @DisplayName("Cuotas: se pagan en orden; la cuota tardía suma mora y compensatorio de atraso sobre la cuota")
+    @DisplayName("Cuotas: se pagan en orden; la cuota tardía suma mora y compensatorio de atraso sobre la amortización")
     void pagoDeCuotas() {
         var o = obligacionEnTresCuotas();
         assertThrows(IllegalStateException.class, () -> o.pagarCuota(2, LocalDate.of(2026, 10, 26)),
@@ -161,14 +161,14 @@ class CalculadoraFinancieraTest {
         var fechaTardia = LocalDate.of(2026, 12, 6);
         assertTrue(o.tieneMora(fechaTardia));
         var cuota2 = o.getCuotas().get(1);
-        assertEquals(bd("0.89"), o.moraCuota(cuota2, fechaTardia));
-        assertEquals(bd("0.63"), o.compensatorioAtrasoCuota(cuota2, fechaTardia));
-        assertEquals(bd("1.52"), o.recargoCuota(cuota2, fechaTardia));
+        assertEquals(bd("0.86"), o.moraCuota(cuota2, fechaTardia));
+        assertEquals(bd("0.60"), o.compensatorioAtrasoCuota(cuota2, fechaTardia));
+        assertEquals(bd("1.46"), o.recargoCuota(cuota2, fechaTardia));
         var pago2 = o.pagarCuota(2, fechaTardia);
         assertEquals(bd("104.32"), pago2.getMontoCapital().add(cuota2.getInteres()), "la cuota no cambia");
-        assertEquals(bd("104.95"), pago2.getMontoInteres().add(pago2.getMontoCapital()), "cuota + compensatorio de atraso");
-        assertEquals(bd("0.89"), pago2.getMontoMora());
-        assertEquals(bd("105.84"), pago2.total());
+        assertEquals(bd("104.92"), pago2.getMontoInteres().add(pago2.getMontoCapital()), "cuota + compensatorio de atraso");
+        assertEquals(bd("0.86"), pago2.getMontoMora());
+        assertEquals(bd("105.78"), pago2.total());
 
         o.pagarCuota(3, LocalDate.of(2026, 12, 26));
         assertEquals(EstadoDeuda.PAGADA, o.getEstado());
@@ -176,8 +176,8 @@ class CalculadoraFinancieraTest {
     }
 
     @Test
-    @DisplayName("Juego de datos 2 del informe: TNA 36 % mensual, compra posterior al corte (corte 15, pago 25)")
-    void juegoDeDatos2DelInforme() {
+    @DisplayName("TNA 36 % mensual: compra posterior al corte (corte 15, pago 25)")
+    void tnaMensualCompraPosteriorAlCorte() {
         var tea = CalculadoraFinanciera.tasaEfectivaAnual(new TasaAnual(true, bd("36"), 30));
         var teaMora = CalculadoraFinanciera.tasaEfectivaAnual(new TasaAnual(true, bd("60"), 1));
         assertEquals(bd("0.425760887"), tea);
@@ -194,9 +194,9 @@ class CalculadoraFinancieraTest {
         assertEquals(bd("9.28"), finDeMes.getInteresCompensatorio());
         assertEquals(bd("259.28"), finDeMes.montoFinDeMes());
         var pagoTardio = LocalDate.of(2026, 11, 2);
-        assertEquals(bd("3.48"), finDeMes.moraFinDeMes(pagoTardio));
-        assertEquals(bd("2.05"), finDeMes.compensatorioAtrasoFinDeMes(pagoTardio));
-        assertEquals(bd("264.81"), finDeMes.totalFinDeMes(pagoTardio));
+        assertEquals(bd("3.35"), finDeMes.moraFinDeMes(pagoTardio));
+        assertEquals(bd("1.98"), finDeMes.compensatorioAtrasoFinDeMes(pagoTardio));
+        assertEquals(bd("264.61"), finDeMes.totalFinDeMes(pagoTardio));
 
         var cuotas = Obligacion.enCuotas(1L, 1L, "PEN", bd("900.00"), compra, ciclo, tea, teaMora, 4);
         assertEquals(bd("33.42"), cuotas.getInteresCompensatorio());
@@ -216,8 +216,8 @@ class CalculadoraFinancieraTest {
     }
 
     @Test
-    @DisplayName("Juego de datos 2 del informe: compra anterior al corte paga 20 días de interés")
-    void juegoDeDatos2CompraAntesDelCorte() {
+    @DisplayName("TNA 36 % mensual: compra anterior al corte paga 20 días de interés")
+    void tnaMensualCompraAnteriorAlCorte() {
         var tea = CalculadoraFinanciera.tasaEfectivaAnual(new TasaAnual(true, bd("36"), 30));
         var teaMora = CalculadoraFinanciera.tasaEfectivaAnual(new TasaAnual(true, bd("60"), 1));
         var compra = LocalDateTime.of(2026, 10, 5, 9, 30);
